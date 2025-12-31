@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTA Dynamic Biometric Robbery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #020617;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .main-card {
+            background: linear-gradient(145deg, #070b14, #111827);
+            border: 1px solid #1e293b;
+            border-radius: 2rem;
+            padding: 2rem;
+            width: 500px;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.9), inset 0 0 30px rgba(59, 130, 246, 0.05);
+            position: relative;
+        }
+
+        .fingerprint-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: brightness(0.5) sepia(1) hue-rotate(180deg) saturate(2);
+            transition: all 0.4s ease;
+            opacity: 0.6;
+        }
+
+        .reference-box {
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, rgba(0, 0, 0, 0.5) 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 1.5rem;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ref-display {
+            width: 100px;
+            height: 100px;
+            filter: brightness(1.2) drop-shadow(0 0 15px #3b82f6);
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        .hacking-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .fingerprint-item {
+            aspect-ratio: 1;
+            background: #030712;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fingerprint-item:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        .fingerprint-item.correct {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+        
+        .fingerprint-item.correct .fingerprint-img {
+            filter: brightness(1.2) sepia(1) hue-rotate(90deg) saturate(3);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .fingerprint-item.error-shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: #3b82f6;
+            box-shadow: 0 0 15px #3b82f6, 0 0 30px #3b82f6;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            animation: scan 3s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .progress-bar-container {
+            background: #0f172a;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 15px;
+            border: 1px solid #1e293b;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            height: 100%;
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        .hidden { display: none; }
+
+        .crt-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+            z-index: 50;
+            border-radius: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card">
+        <div class="crt-overlay"></div>
+        
+        <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-5 relative z-20">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></div>
+                <h2 id="uiTitle" class="text-lg font-bold text-blue-100 tracking-tighter uppercase">Biometric Authenticator</h2>
+            </div>
+            <div id="statusTag" class="text-[10px] font-mono text-blue-400 border border-blue-900/50 px-2 py-1 rounded">SYSTEM: ONLINE</div>
+        </div>
+
+        <div id="hackingPhase" class="relative z-20">
+            <div class="reference-box">
+                <div class="absolute top-2 left-3 text-[8px] text-blue-500 font-mono tracking-widest">TARGET_DNA_SAMPLE</div>
+                <img id="mainRefImage" src="" alt="Reference" class="ref-display">
+                <p class="text-[10px] text-blue-300 mt-2 font-mono uppercase">تطبیق نمونه بیومتریک اجباری است</p>
+            </div>
+
+            <div class="flex justify-between items-center mb-3">
+                <p class="text-[11px] text-slate-500 font-mono italic">جستجو در دیتابیس مرکزی...</p>
+                <div id="errorDisplay" class="text-xs text-red-500 font-bold bg-red-500/10 px-2 py-0.5 rounded">ERRORS: 0/3</div>
+            </div>
+
+            <div class="relative overflow-hidden rounded-2xl bg-black/40 p-4 border border-slate-800/50">
+                <div id="scannerLine" class="scanner-line"></div>
+                <div class="hacking-grid" id="fingerprintGrid"></div>
+            </div>
+
+            <div class="flex justify-between items-center mt-5">
+                <div id="hackCounter" class="text-xs font-mono text-slate-400">MATCHED: 0 / 4</div>
+                <div class="text-[9px] text-blue-500 font-mono animate-pulse uppercase" id="patternName">PATTERN: DELTA_01</div>
+            </div>
+        </div>
+
+        <div id="robberyPhase" class="hidden relative z-20">
+            <div class="text-center mb-6">
+                <h3 id="resultTitle" class="text-green-400 font-bold text-lg mb-2">ACCESS GRANTED</h3>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="robProgress"></div>
+                </div>
+            </div>
+            
+            <div id="statsBox" class="grid grid-cols-2 gap-4">
+                <div class="bg-blue-950/20 p-4 rounded-xl border border-blue-900/30 text-center">
+                    <div class="text-[10px] text-slate-500 uppercase">Vault Assets</div>
+                    <div id="moneyLabel" class="text-green-500 font-bold text-2xl font-mono">$20,000</div>
+                </div>
+                <div class="bg-blue-950/20 p-4 rounded-xl border border-blue-900/30 text-center">
+                    <div class="text-[10px] text-slate-500 uppercase">Trace Time</div>
+                    <div id="timerLabel" class="text-red-500 font-bold text-2xl font-mono">10:00</div>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" id="retryBtn" class="hidden w-full mt-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-all uppercase tracking-widest text-sm shadow-lg shadow-red-900/20">
+                Restart Protocol
+            </button>
+        </div>
+
+        <div id="logBox" class="mt-5 text-[9px] font-mono text-slate-600 h-12 overflow-hidden border-t border-slate-900 pt-3">
+            <div class="text-blue-900/60">> SYSTEM INITIALIZED...</div>
+        </div>
+    </div>
+
+    <script>
+        const grid = document.getElementById('fingerprintGrid');
+        const hackingPhase = document.getElementById('hackingPhase');
+        const robberyPhase = document.getElementById('robberyPhase');
+        const logBox = document.getElementById('logBox');
+        
+        const PATTERNS = [
+            { id: 'ALPHA_01', url: "https://img.icons8.com/ios-filled/200/ffffff/fingerprint.png" },
+            { id: 'BETA_02', url: "https://img.icons8.com/ios-filled/200/ffffff/fingerprint-scan.png" },
+            { id: 'GAMMA_03', url: "https://img.icons8.com/ios/200/ffffff/fingerprint.png" },
+            { id: 'DELTA_04', url: "https://img.icons8.com/material-rounded/200/ffffff/fingerprint.png" }
+        ];
+
+        let currentPattern = PATTERNS[0];
+        let correctSequence = [];
+        let playerClicks = 0;
+        let mistakes = 0;
+        const maxMistakes = 3;
+        const totalToFind = 4;
+        let isGameOver = false;
+
+        function initHacking() {
+            currentPattern = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+            document.getElementById('mainRefImage').src = currentPattern.url;
+            document.getElementById('patternName').innerText = `PATTERN: ${currentPattern.id}`;
+
+            grid.innerHTML = '';
+            correctSequence = [];
+            playerClicks = 0;
+            mistakes = 0;
+            isGameOver = false;
+            
+            const indices = Array.from({length: 12}, (_, i) => i);
+            const shuffled = indices.sort(() => 0.5 - Math.random());
+            correctSequence = shuffled.slice(0, totalToFind);
+
+            for (let i = 0; i < 12; i++) {
+                const item = document.createElement('div');
+                item.className = 'fingerprint-item';
+                
+                let thumbUrl = currentPattern.url;
+                if (!correctSequence.includes(i)) {
+                    const otherPatterns = PATTERNS.filter(p => p.id !== currentPattern.id);
+                    thumbUrl = otherPatterns[Math.floor(Math.random() * otherPatterns.length)].url;
+                }
+
+                item.innerHTML = `<img src="${thumbUrl}" class="fingerprint-img" alt="Fingerprint">`;
+                item.onclick = () => handleFingerprintClick(i, item);
+                grid.appendChild(item);
+            }
+        }
+
+        function handleFingerprintClick(index, element) {
+            if (isGameOver || element.classList.contains('correct')) return;
+
+            if (correctSequence.includes(index)) {
+                element.classList.add('correct');
+                playerClicks++;
+                addLog(`MATCH FOUND: ${currentPattern.id}_SEC_${index}`, 'success');
+                document.getElementById('hackCounter').innerText = `MATCHED: ${playerClicks} / ${totalToFind}`;
+                
+                if (playerClicks === totalToFind) {
+                    setTimeout(startRobbery, 800);
+                }
+            } else {
+                mistakes++;
+                document.getElementById('errorDisplay').innerText = `ERRORS: ${mistakes}/${maxMistakes}`;
+                element.classList.add('error-shake');
+                addLog(`MISMATCH: SECURITY LEVEL ${mistakes} ALERT`, "error");
+                
+                if (mistakes >= maxMistakes) {
+                    failRobbery();
+                } else {
+                    setTimeout(() => { element.classList.remove('error-shake'); }, 400);
+                }
+            }
+        }
+
+        function failRobbery() {
+            isGameOver = true;
+            hackingPhase.classList.add('hidden');
+            robberyPhase.classList.remove('hidden');
+            
+            document.getElementById('uiTitle').innerText = "LOCKDOWN INITIATED";
+            document.getElementById('resultTitle').innerText = "CONNECTION TERMINATED";
+            document.getElementById('resultTitle').className = "text-red-600 font-bold text-lg mb-4";
+            document.getElementById('statsBox').classList.add('hidden');
+            document.getElementById('retryBtn').classList.remove('hidden');
+            document.getElementById('statusTag').innerText = "OFFLINE";
+            document.getElementById('statusTag').className = "text-[10px] font-mono text-red-600 border border-red-900 px-2 py-1 rounded";
+            
+            addLog("CRITICAL FAILURE: SECURITY GRID ENGAGED", "error");
+        }
+
+        function addLog(msg, type) {
+            const div = document.createElement('div');
+            div.className = type === 'success' ? 'text-blue-400' : 'text-red-800';
+            div.innerText = `> ${msg}`;
+            logBox.prepend(div);
+        }
+
+        function startRobbery() {
+            hackingPhase.classList.add('hidden');
+            robberyPhase.classList.remove('hidden');
+            document.getElementById('uiTitle').innerText = "EXTRACTING DATA";
+            document.getElementById('statusTag').innerText = "BUSY";
+            
+            let progress = 0;
+            let money = 20000; // شروع از ۲۰ هزار دلار
+            let totalTimeSeconds = 60; // ۱۰ دقیقه
+            let remainingSeconds = totalTimeSeconds;
+
+            const interval = setInterval(() => {
+                remainingSeconds -= 1;
+                progress = ((totalTimeSeconds - remainingSeconds) / totalTimeSeconds) * 100;
+                
+                // اضافه شدن تصادفی پول در هر ثانیه به مبلغ اولیه
+                money += Math.floor(Math.random() * 50) + 20;
+
+                document.getElementById('robProgress').style.width = `${progress}%`;
+                document.getElementById('moneyLabel').innerText = `$${Math.floor(money).toLocaleString()}`;
+                
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
+                document.getElementById('timerLabel').innerText = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(interval);
+                    addLog("EXTRACTION SUCCESSFUL. DISCONNECTING...", "success");
+                    document.getElementById('statusTag').innerText = "FINISHED";
+                    document.getElementById('statusTag').className = "text-[10px] font-mono text-green-500 border border-green-900 px-2 py-1 rounded";
+                }
+            }, 1000);
+        }
+
+        window.onload = initHacking;
+    </script>
+</body>
+</html>
